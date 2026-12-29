@@ -1,0 +1,195 @@
+[
+ {
+  "key": "enum-set-incomplete",
+  "name": "枚举集合漏项或重复",
+  "signature": "手写的配置子类型集合（List.of / Arrays.asList）和枚举里同父级的子项对不上：漏一项或某项写两次",
+  "how_to_find": [
+   "扫描规则 enum_set_incomplete（限定种子枚举族）",
+   "同一入口并列调用的兄弟集合方法（F1）"
+  ],
+  "assertion": "集合等于枚举中同父级的全部子项，每项一次；对照首项在集合中",
+  "hits": 1,
+  "sources": [
+   "case-1"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "collection-truncation",
+  "name": "集合被截断",
+  "signature": "返回前 subList / stream().limit(n) 截掉了部分成员",
+  "how_to_find": [
+   "孪生逐行对比",
+   "检索 subList( / .limit(",
+   "经验探针：probe 正则在种子、同入口和下游方法所在文件中检索",
+   "经验探针也检索常数终点的 subList(0, n)，展开循环里出现时多半是调试残留"
+  ],
+  "assertion": "返回的成员数等于源集合；对照未截断的一侧",
+  "hits": 5,
+  "sources": [
+   "case-1",
+   "case-6",
+   "case-5",
+   "case-3",
+   "mini_audit"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-26",
+  "probe": "\\.subList\\(\\s*[1-9]|\\.subList\\(\\s*0\\s*,\\s*\\d+\\s*\\)|\\.subList\\(.*-\\s*\\d+\\s*\\)|\\.limit\\(\\s*\\d+\\s*\\)"
+ },
+ {
+  "key": "twin-drift",
+  "name": "孪生实现漂移",
+  "signature": "同一契约在两个仓库或两个类里各有一份实现（同 AST 指纹或同名），其中一份改错、多一步或少一步",
+  "how_to_find": [
+   "图谱同 AST 指纹 / 同名异文件找孪生（F2）",
+   "种子及其被调方都与孪生逐行对比",
+   "差异行逐条按 PRD 判定"
+  ],
+  "assertion": "同一输入下两份实现输出一致；对照两侧本来就相同的分支",
+  "hits": 1,
+  "sources": [
+   "case-6"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "enum-parent-mismatch",
+  "name": "标签挂错父级",
+  "signature": "ConfigType 与 SubConfigType 搭配构建标签时，子项的父级不是所用的 ConfigType",
+  "how_to_find": [
+   "扫描规则 enum_parent_mismatch（限定种子枚举族）"
+  ],
+  "assertion": "子项 type 等于其父级 ConfigType 的 type；对照同树其他子项",
+  "hits": 1,
+  "sources": [
+   "case-6"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "accessor-family-drift",
+  "name": "同族访问器离群",
+  "signature": "同一初始化块装填的一族字段各配一组访问器（getXxxLabels / isXxxSubType），其中某个访问器形态与兄弟不同（多截断、多过滤），或读了别的字段（复制粘贴没改名）",
+  "how_to_find": [
+   "召回自动列出同族访问器，标记形态离群和方法名与字段不符",
+   "对照同族其余访问器",
+   "查有装填却没人读取的字段"
+  ],
+  "assertion": "访问器返回值等于它对应字段的完整内容；对照同族形态一致的访问器",
+  "hits": 1,
+  "sources": [
+   "case-5"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "config-override-ignored",
+  "name": "配置覆盖不生效",
+  "signature": "读取外部配置（环境变量、配置项）后，校验通过的分支仍返回默认值，配置算出来没人用",
+  "how_to_find": [
+   "种子是常量时，召回落到读取它的方法，逐个核对每个 return 所在的分支条件",
+   "经验探针：probe 正则检索返回默认常量的语句"
+  ],
+  "assertion": "配置为合法值时按配置执行；对照为空、非法时回落默认",
+  "probe": "return\\s+DEFAULT_[A-Z_]+\\s*;",
+  "hits": 1,
+  "sources": [
+   "case-4"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "schedule-period-mismatch",
+  "name": "定时周期与需求不符",
+  "signature": "cron 常量或 @Scheduled 的周期与 PRD 写的频率不一致（每周写成每天等）",
+  "how_to_find": [
+   "种子是 cron 常量时，召回列出同形态 cron 字面量",
+   "PRD 原文检索 每周 / 每天 / 每日 / 每小时，与 cron 的星期位、日位逐一对照"
+  ],
+  "assertion": "N 天内的触发次数等于 PRD 规定的频率；对照表达式合法、时刻在低峰",
+  "hits": 1,
+  "sources": [
+   "case-4"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "name-constant-mismatch",
+  "name": "方法名与枚举常量不符",
+  "signature": "方法名点名了枚举的某个常量，方法体用的却是同一枚举的另一个常量，多见于成对方法复制粘贴",
+  "how_to_find": [
+   "召回自动检查种子、同入口和下游方法：只比较各常量独有的词",
+   "查只被读取、从未被写入的枚举常量，对应的分支多半走不到"
+  ],
+  "assertion": "按方法名对应的那一侧写入或判断；对照成对的另一个方法",
+  "hits": 1,
+  "sources": [
+   "case-4"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "upper-bound-off-by-one",
+  "name": "上限判断差一",
+  "signature": "「最多 N 个 / N 字符」写成 size() >= N 或 length() >= N，恰好等于上限被拒；同一个校验器里常常多处同时写错",
+  "how_to_find": [
+   "种子是一处上限判断时，逐个读同一校验器里所有个数、长度判断的比较符，和同类里写对的那几处对照",
+   "经验探针：probe 正则检索 size() / length() 与 max、limit 变量的 >= 比较",
+   "对照同仓同语义的另一个校验器"
+  ],
+  "assertion": "恰好等于上限放行、超出 1 个拒绝",
+  "probe": "\\.(size|length)\\(\\)\\s*>=\\s*\\w*(max|Max|MAX|limit|Limit|LIMIT)\\w*",
+  "hits": 1,
+  "sources": [
+   "case-7"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "list-insert-position",
+  "name": "列表插入位置错误",
+  "signature": "按输入顺序构建列表时，某个分支用 add(0, x) 插到头部，另一个分支追加到尾部，输出顺序被打乱",
+  "how_to_find": [
+   "同一个循环里各分支的写入方式逐个比对（add / add(0, …) / addAll）",
+   "经验探针：probe 正则检索 add(0, …)，只看出现在循环内的"
+  ],
+  "assertion": "输出顺序与输入顺序一致；对照只有一个元素时顺序不变",
+  "probe": "\\.add\\(\\s*0\\s*,",
+  "hits": 1,
+  "sources": [
+   "case-3"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "blank-as-filter",
+  "name": "空白输入被当作筛选条件",
+  "signature": "查询筛选项用 isNotEmpty / != '' 判断后拼 LIKE 或 = 条件，只输入空格时结果被过滤为空",
+  "how_to_find": [
+   "从种子上游取 Criteria.createCriteria() 的全部调用者，逐个看字符串筛选项的判空写法；同一方法里有的字段已用 isNotBlank、有的没有，优先报",
+   "Mapper XML 中 <if test=\"x != null and x != ''\"> 与 isNotEmpty 等价，沿调用链确认 service / controller 是否先 trim 或置空",
+   "校验层判空白为未填写但不回写参数，查询层仍会拼条件",
+   "commit 种子：从修复前后的代码取出被替换的写法，全源码反查残留（recall --before / --after）",
+   "SQL 条件只判 != null 比 != '' 更弱，连空串都会拼条件",
+   "isEmpty 后置 null 的归一化放不过空格"
+  ],
+  "assertion": "筛选字段只输入空格时结果与未填写一致；对照正常值、已 isNotBlank 的同级字段",
+  "probe": "StringUtils\\.isNotEmpty\\(\\s*\\w+\\.get\\w+\\(\\)\\s*\\)|test=[\"'][^\"']*!=\\s*null[\"']",
+  "hits": 1,
+  "sources": [
+   "case-2"
+  ],
+  "created": "2026-12-23",
+  "updated": "2026-12-23"
+ }
+]

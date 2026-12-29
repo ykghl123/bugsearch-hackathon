@@ -1,0 +1,234 @@
+{
+  "nodes": [
+    {
+      "node_id": 1001,
+      "labels": [
+        "Method"
+      ],
+      "properties": {
+        "name": "getColorLabels",
+        "qualified_name": "com.example.demo.LabelRegistry.getColorLabels",
+        "path": "demo-app/src/main/java/com/example/demo/LabelRegistry.java",
+        "source_project": "demo-app",
+        "start_line": 25,
+        "end_line": 27
+      }
+    },
+    {
+      "node_id": 1002,
+      "labels": [
+        "Method"
+      ],
+      "properties": {
+        "name": "getShapeLabels",
+        "qualified_name": "com.example.demo.LabelRegistry.getShapeLabels",
+        "path": "demo-app/src/main/java/com/example/demo/LabelRegistry.java",
+        "source_project": "demo-app",
+        "start_line": 29,
+        "end_line": 31
+      }
+    },
+    {
+      "node_id": 1003,
+      "labels": [
+        "Method"
+      ],
+      "properties": {
+        "name": "getBorderLabels",
+        "qualified_name": "com.example.demo.LabelRegistry.getBorderLabels",
+        "path": "demo-app/src/main/java/com/example/demo/LabelRegistry.java",
+        "source_project": "demo-app",
+        "start_line": 33,
+        "end_line": 35
+      }
+    },
+    {
+      "node_id": 1004,
+      "labels": [
+        "Method"
+      ],
+      "properties": {
+        "name": "getColorSubTypes",
+        "qualified_name": "com.example.demo.LabelRegistry.getColorSubTypes",
+        "path": "demo-app/src/main/java/com/example/demo/LabelRegistry.java",
+        "source_project": "demo-app",
+        "start_line": 37,
+        "end_line": 39
+      }
+    },
+    {
+      "node_id": 1005,
+      "labels": [
+        "Method"
+      ],
+      "properties": {
+        "name": "normalizeColorLabels",
+        "qualified_name": "com.example.demo.LabelRegistry.normalizeColorLabels",
+        "path": "demo-app/src/main/java/com/example/demo/LabelRegistry.java",
+        "source_project": "demo-app",
+        "start_line": 41,
+        "end_line": 46
+      }
+    },
+    {
+      "node_id": 1010,
+      "labels": [
+        "Method"
+      ],
+      "properties": {
+        "name": "checkRequiredColors",
+        "qualified_name": "com.example.demo.PolicyValidator.checkRequiredColors",
+        "path": "demo-app/src/main/java/com/example/demo/PolicyValidator.java",
+        "source_project": "demo-app",
+        "start_line": 11,
+        "end_line": 13
+      }
+    },
+    {
+      "node_id": 1020,
+      "labels": [
+        "Method"
+      ],
+      "properties": {
+        "name": "getColorLabels",
+        "qualified_name": "com.example.demo.OtherLabelRegistry.getColorLabels",
+        "path": "demo-app/src/main/java/com/example/demo/OtherLabelRegistry.java",
+        "source_project": "demo-app",
+        "start_line": 9,
+        "end_line": 11
+      }
+    },
+    {
+      "node_id": 1030,
+      "labels": [
+        "Method"
+      ],
+      "properties": {
+        "name": "getAllLabels",
+        "qualified_name": "com.example.demo.LabelFacade.getAllLabels",
+        "path": "demo-app/src/main/java/com/example/demo/LabelFacade.java",
+        "source_project": "demo-app",
+        "start_line": 10,
+        "end_line": 16
+      }
+    },
+    {
+      "node_id": 9001,
+      "labels": [
+        "Requirement"
+      ],
+      "properties": {
+        "name": "标签展示需求",
+        "path": "10.md",
+        "source_text": "# 10. 标签展示需求",
+        "start_line": 1,
+        "applies_to": "demo-app"
+      }
+    },
+    {
+      "node_id": 9002,
+      "labels": [
+        "Requirement"
+      ],
+      "properties": {
+        "name": "颜色标签完整返回",
+        "path": "10.md",
+        "source_text": "颜色标签列表必须完整返回全部颜色子项，不得截断或漏项。",
+        "start_line": 4,
+        "applies_to": "demo-app"
+      }
+    },
+    {
+      "node_id": 9003,
+      "labels": [
+        "Requirement"
+      ],
+      "properties": {
+        "name": "形状与边框标签完整返回",
+        "path": "10.md",
+        "source_text": "形状标签与边框标签列表必须完整返回全部子项。",
+        "start_line": 7,
+        "applies_to": "demo-app"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "type": "CALLS",
+      "from_id": 1001,
+      "to_id": 1005,
+      "properties": {}
+    },
+    {
+      "type": "CALLS",
+      "from_id": 1030,
+      "to_id": 1001,
+      "properties": {}
+    },
+    {
+      "type": "CALLS",
+      "from_id": 1030,
+      "to_id": 1002,
+      "properties": {}
+    },
+    {
+      "type": "CALLS",
+      "from_id": 1030,
+      "to_id": 1003,
+      "properties": {}
+    },
+    {
+      "type": "IMPLEMENTED_BY",
+      "from_id": 9002,
+      "to_id": 1001,
+      "properties": {
+        "confidence": 0.95,
+        "match_strategy": "manual"
+      }
+    },
+    {
+      "type": "IMPLEMENTED_BY",
+      "from_id": 9002,
+      "to_id": 1010,
+      "properties": {
+        "confidence": 0.9,
+        "match_strategy": "manual"
+      }
+    },
+    {
+      "type": "IMPLEMENTED_BY",
+      "from_id": 9003,
+      "to_id": 1002,
+      "properties": {
+        "confidence": 0.9,
+        "match_strategy": "manual"
+      }
+    },
+    {
+      "type": "HAS_CHILD",
+      "from_id": 9001,
+      "to_id": 9002,
+      "properties": {}
+    },
+    {
+      "type": "HAS_CHILD",
+      "from_id": 9001,
+      "to_id": 9003,
+      "properties": {}
+    },
+    {
+      "type": "DEPENDS_ON",
+      "from_id": 9002,
+      "to_id": 9003,
+      "properties": {}
+    }
+  ],
+  "metadata": {
+    "document_node_ids": [
+      9001,
+      9002,
+      9003
+    ],
+    "unmatched": []
+  }
+}

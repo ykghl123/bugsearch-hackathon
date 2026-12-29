@@ -1,0 +1,158 @@
+{
+  "seed_id": "mini_audit",
+  "title": "合成示例：颜色标签列表漏首项",
+  "input": {
+    "desc": "颜色标签列表首项缺失",
+    "location": "LabelRegistry.getColorLabels"
+  },
+  "run": {
+    "date": "2026-12-26",
+    "llm": "合成示例（预写 findings，无需模型）",
+    "graph": "examples/mini_audit/graph/merged_graph.json",
+    "source": "examples/mini_audit/source",
+    "prd": ["10.md"]
+  },
+  "summary": {
+    "headline": "种子确认：getColorLabels 用 subList(1, size) 返回了后两个颜色标签，漏掉第一个；同一 PRD 条款下还有一处同类的 subList(0, 2) 截断。",
+    "points": [
+      {"label": "种子", "text": "LabelRegistry.getColorLabels 第 26 行 colorLabels.subList(1, colorLabels.size()) 丢掉首项 Color_Red，只返回 Color_Green、Color_Blue。"},
+      {"label": "D1 同条款截断（P1）", "text": "PolicyValidator.checkRequiredColors 第 12 行 requiredColors.subList(0, 2) 只返回前两个颜色，漏掉 Color_Blue。"},
+      {"label": "影响面", "text": "LabelFacade.getAllLabels 调用 getColorLabels，页面聚合结果会缺少 Color_Red；建议回归颜色标签列表与聚合标签接口。"},
+      {"label": "验证", "text": "离线模型断言：缺陷写法返回 2/3 项并缺少预期成员，参考写法返回 3/3 项；2/2 条复现。"}
+    ]
+  },
+  "seed": {
+    "repo": "demo-app",
+    "method": "LabelRegistry.getColorLabels",
+    "path": "demo-app/src/main/java/com/example/demo/LabelRegistry.java",
+    "lines": [25, 27],
+    "node": 1001,
+    "defect": "colorLabels.subList(1, colorLabels.size()) 从下标 1 开始截取，丢掉第一个颜色标签 Color_Red",
+    "assertion": "getColorLabels 返回全部 3 个颜色标签（Color_Red、Color_Green、Color_Blue）",
+    "control": "getShapeLabels 直接返回完整 shapeLabels；normalizeColorLabels 原样返回入参",
+    "evidence": [
+      "PRD 10.1：颜色标签列表必须完整返回全部颜色子项，不得截断或漏项",
+      "同名实现 OtherLabelRegistry.getColorLabels 直接返回完整 colorLabels，逐行对比有 2 行差异",
+      "经验模式 collection-truncation 的 probe 正则命中第 26 行 subList(1, ...)"
+    ],
+    "prd": ["10.md:4 颜色标签完整返回"],
+    "code": {
+      "path": "demo-app/src/main/java/com/example/demo/LabelRegistry.java",
+      "from": 25,
+      "to": 27,
+      "mark": [26]
+    }
+  },
+  "defects": [
+    {
+      "id": "D1",
+      "priority": "P1",
+      "title": "同一条款下的必选颜色列表被截断为前两项",
+      "repo": "demo-app",
+      "method": "PolicyValidator.checkRequiredColors",
+      "path": "demo-app/src/main/java/com/example/demo/PolicyValidator.java",
+      "lines": [11, 13],
+      "node": 1010,
+      "defect": "requiredColors.subList(0, 2) 只返回前两个颜色，漏掉 Color_Blue",
+      "assertion": "checkRequiredColors 返回全部 3 个必选颜色（Color_Red、Color_Green、Color_Blue）",
+      "control": "requiredColors 列表定义本身包含 3 个颜色；同条款的种子修复后也应返回完整列表",
+      "relation": [
+        {"type": "F4", "detail": "同 PRD 条款 9002 的其他实现（图谱 IMPLEMENTED_BY 9002 → 1010）"}
+      ],
+      "verify": "离线模型：requiredColors[:2] 返回 2/3 项，缺少 Color_Blue；参考写法返回 3/3 项。",
+      "evidence": [
+        "PRD 10.1：颜色标签列表必须完整返回全部颜色子项",
+        "requiredColors 在第 8-9 行完整声明了 3 个颜色，第 12 行却截断为 2 个"
+      ],
+      "prd": ["10.md:4 颜色标签完整返回"],
+      "code": {
+        "path": "demo-app/src/main/java/com/example/demo/PolicyValidator.java",
+        "from": 11,
+        "to": 13,
+        "mark": [12]
+      }
+    }
+  ],
+  "incidental": [
+    {
+      "id": "X1",
+      "priority": "P2",
+      "title": "getColorSubTypes 读取了 shapeLabels",
+      "repo": "demo-app",
+      "method": "LabelRegistry.getColorSubTypes",
+      "path": "demo-app/src/main/java/com/example/demo/LabelRegistry.java",
+      "lines": [37, 39],
+      "node": 1004,
+      "defect": "方法名是 getColorSubTypes，但方法体返回 shapeLabels，疑似复制粘贴未改名",
+      "assertion": "getColorSubTypes 应返回颜色标签集合 colorLabels",
+      "control": "getShapeLabels 返回 shapeLabels，方法名与字段一致",
+      "relation": [
+        {"type": "F8", "detail": "同族访问器对照：形态正常但方法名与所读字段不符"}
+      ],
+      "evidence": ["第 38 行 return shapeLabels 与字段名 colorLabels 不一致"],
+      "prd": []
+    }
+  ],
+  "impact": [
+    {
+      "level": "P1",
+      "title": "聚合标签接口返回缺少 Color_Red",
+      "effect": "LabelFacade.getAllLabels 调用种子方法，聚合出的标签列表会少第一个颜色标签；页面颜色筛选或展示缺项。",
+      "chain": [
+        {"rel": "调用方", "method": "LabelFacade.getAllLabels"},
+        {"rel": "调用", "method": "LabelRegistry.getColorLabels"},
+        {"rel": "调用", "method": "LabelRegistry.normalizeColorLabels"}
+      ],
+      "regression": [
+        "聚合接口返回的颜色标签包含 Color_Red、Color_Green、Color_Blue",
+        "只含一个颜色标签时，getColorLabels 仍返回该标签，不得为空"
+      ]
+    }
+  ],
+  "verification": {
+    "method": "离线验证：读取合成源码确认 subList 写法，用 Python 内存模型重放截断断言；缺陷写法缺成员、参考写法返回完整列表。",
+    "method_short": "离线截断重放",
+    "script": "examples/mini_audit/verify/verify_demo.py",
+    "rows": [
+      {
+        "target": "种子 LabelRegistry.getColorLabels",
+        "assertion": "返回全部 3 个颜色标签",
+        "buggy": "返回 2 项，缺少 Color_Red",
+        "reference": "返回 3 项完整列表",
+        "reproduced": true
+      },
+      {
+        "target": "D1 PolicyValidator.checkRequiredColors",
+        "assertion": "返回全部 3 个必选颜色",
+        "buggy": "返回 2 项，缺少 Color_Blue",
+        "reference": "返回 3 项完整列表",
+        "reproduced": true
+      }
+    ],
+    "note": "只读合成源码，不调用任何真实服务；Java 单测未运行。"
+  },
+  "excluded": [
+    {"target": "LabelRegistry.getShapeLabels", "reason": "直接返回完整 shapeLabels，无截断，作为对照组"},
+    {"target": "LabelRegistry.getBorderLabels", "reason": "直接返回完整 borderLabels，无截断，作为对照组"},
+    {"target": "OtherLabelRegistry.getColorLabels", "reason": "同名异文件实现直接返回完整 colorLabels，是正确的孪生对照"},
+    {"target": "LabelRegistry.normalizeColorLabels", "reason": "仅做空值兜底并原样返回入参，不改变成员数量"}
+  ],
+  "pipeline": [
+    {"step": "定位", "result": "图谱节点 1001 LabelRegistry.getColorLabels"},
+    {"step": "召回", "result": "F1=2、F2=1、F3=1、F4=1、F5=1、UP=1；F8 访问器离群 2 个；模式扫描命中 1 条；经验探针命中 1 条"},
+    {"step": "研判", "result": "确认种子与 D1 同类缺陷，排除 4 个对照/无关候选"},
+    {"step": "验证", "result": "2/2 条断言在缺陷写法上复现，参考写法成立"},
+    {"step": "报告", "result": "生成 report.html 与 report.md"}
+  ],
+  "limits": [
+    "本示例为完全合成的演示数据，不代表任何真实业务系统。",
+    "离线验证是简化模型重放，不等同于真实 Java 单测。",
+    "报告只展示示例流程，实际项目需要提供自己的融合图谱、源码快照和 PRD。"
+  ],
+  "experience": {
+    "patterns": [
+      {"key": "collection-truncation", "name": "集合被截断"}
+    ],
+    "false_positives": []
+  }
+}

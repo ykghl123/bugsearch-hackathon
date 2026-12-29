@@ -1,0 +1,156 @@
+[
+ {
+  "key": "head-then-addall",
+  "name": "先放父项再 addAll",
+  "reason": "单元素起始列表随后 addAll 补齐，扫描会报漏项，实际缺项来自被 addAll 的集合",
+  "hits": 1,
+  "sources": [
+   "case-1"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "same-const-in-ctor",
+  "name": "构造参数重复引用常量",
+  "reason": "同一行多次引用同一常量是构造参数，不是集合重复",
+  "hits": 1,
+  "sources": [
+   "case-1"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "config-reads-legacy-type",
+  "name": "配置侧按设计读旧 type",
+  "reason": "配置侧按兼容设计读旧编号、输出层再做新旧映射，配置侧出现旧编号不是缺陷",
+  "hits": 1,
+  "sources": [
+   "case-6"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "design-divergent-twins",
+  "name": "按范围分流的孪生差异",
+  "reason": "两侧按不同范围/条件取子集是设计差异，以 PRD 和验收测试为准",
+  "hits": 1,
+  "sources": [
+   "case-6"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "group-intentional-subset",
+  "name": "分组有意取子集",
+  "reason": "枚举分组只列部分同父级子项是设计，以验收测试和 PRD 为准",
+  "hits": 1,
+  "sources": [
+   "case-6"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "trivial-fingerprint-twin",
+  "name": "短指纹碰撞孪生",
+  "reason": "单行 return 等极短方法的 AST 指纹大量碰撞，不同名时不是孪生；召回已按 30 节点阈值过滤",
+  "hits": 1,
+  "sources": [
+   "case-5"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "db-loaded-label-map",
+  "name": "配置或库表加载的映射",
+  "reason": "映射从配置或库表加载、代码里没有写死列表时，不存在代码侧漏项",
+  "hits": 1,
+  "sources": [
+   "case-5"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "unconstrained-job-cron",
+  "name": "无需求约束的其他定时任务",
+  "reason": "同形态 cron 字面量大多属于别的定时任务，PRD 没写频率时不判缺陷，只作对照",
+  "hits": 1,
+  "sources": [
+   "case-4"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "capacity-check-before-insert",
+  "name": "放入前判断容量",
+  "reason": "在加入新元素之前判断「已满」、或加入后达到上限即停止时，用 >= 是对的；只有校验一个已经完整的列表时才应该用 >",
+  "hits": 1,
+  "sources": [
+   "case-7"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "guarded-cap-truncation",
+  "name": "有上限保护的截断",
+  "reason": "外层先判断 size() > N 再 subList(0, N)，是有意的数量上限，不是丢成员",
+  "hits": 1,
+  "sources": [
+   "case-3"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "intentional-pin-to-top",
+  "name": "有意置顶",
+  "reason": "循环外单次 add(0, x) 把固定分组放在最前，是展示设计",
+  "hits": 1,
+  "sources": [
+   "case-3"
+  ],
+  "created": "2026-12-21",
+  "updated": "2026-12-21"
+ },
+ {
+  "key": "required-param-isEmpty",
+  "name": "必填参数 isEmpty 校验",
+  "reason": "isEmpty 后抛参数错误或提前返回，空格只影响错误码，不会过滤查询结果",
+  "hits": 1,
+  "sources": [
+   "case-2"
+  ],
+  "created": "2026-12-23",
+  "updated": "2026-12-23"
+ },
+ {
+  "key": "normalized-before-query",
+  "name": "查询前已归一化",
+  "reason": "控制层或 service 层已 trim / isBlank → null，XML 的 != '' 不会收到空白",
+  "hits": 1,
+  "sources": [
+   "case-2"
+  ],
+  "created": "2026-12-23",
+  "updated": "2026-12-23"
+ },
+ {
+  "key": "internal-param-filter",
+  "name": "内部参数的空值判断",
+  "reason": "参数来自常量、数据库或定时任务，不是用户输入，空格不会出现",
+  "hits": 1,
+  "sources": [
+   "case-2"
+  ],
+  "created": "2026-12-23",
+  "updated": "2026-12-23"
+ }
+]
